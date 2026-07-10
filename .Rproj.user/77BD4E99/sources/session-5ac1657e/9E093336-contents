@@ -1,0 +1,48 @@
+library(tidyverse)
+
+resumo <- read_csv(
+  "06_dashboard/dashboard_resumo_cultura.csv",
+  show_col_types = FALSE
+)
+
+mais_valorizada <- resumo |>
+  slice_max(
+    variacao_total_percentual,
+    n = 1
+  )
+
+mais_estavel <- resumo |>
+  slice_min(
+    coeficiente_variacao,
+    n = 1
+  )
+
+mais_volatil <- resumo |>
+  slice_max(
+    coeficiente_variacao,
+    n = 1
+  )
+
+ranking_final <- tibble(
+  
+  indicador = c(
+    "Cultura mais valorizada",
+    "Cultura mais estável",
+    "Cultura mais volátil"
+  ),
+  
+  cultura = c(
+    mais_valorizada$cultura,
+    mais_estavel$cultura,
+    mais_volatil$cultura
+  )
+  
+)
+
+write_csv(
+  ranking_final,
+  "06_dashboard/dashboard_ranking_final.csv"
+)
+
+print(ranking_final)
+

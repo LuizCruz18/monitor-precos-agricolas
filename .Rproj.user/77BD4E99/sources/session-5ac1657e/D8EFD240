@@ -1,0 +1,26 @@
+{
+    "id": "D8EFD240",
+    "path": "~/monitor_precos_agricola/03_scripts/Script-05.R",
+    "project_path": "03_scripts/Script-05.R",
+    "type": "r_source",
+    "hash": "0",
+    "contents": "",
+    "dirty": true,
+    "created": 1782570061771.0,
+    "source_on_save": false,
+    "relative_order": 6,
+    "properties": {
+        "source_window_id": "",
+        "Source": "Source",
+        "cursorPosition": "1592,0",
+        "scrollLine": "1569"
+    },
+    "folds": "",
+    "lastKnownWriteTime": 1781653780,
+    "encoding": "UTF-8",
+    "collab_server": "",
+    "source_window": "",
+    "last_content_update": 1782570184291,
+    "read_only": false,
+    "read_only_alternatives": []
+}

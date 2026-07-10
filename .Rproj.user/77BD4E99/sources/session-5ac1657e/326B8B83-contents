@@ -1,0 +1,458 @@
+library(shiny)
+library(shinydashboard)
+library(plotly)
+library(DT)
+library(tidyverse)
+
+
+# LEITURA DOS DADOS
+
+
+serie_mensal <- read_csv(
+  "../06_dashboard/dashboard_serie_mensal_precos.csv",
+  show_col_types = FALSE
+)
+
+comparativo <- read_csv(
+  "../06_dashboard/dashboard_comparativo_base100.csv",
+  show_col_types = FALSE
+)
+
+sazonalidade <- read_csv(
+  "../06_dashboard/dashboard_sazonalidade_mensal.csv",
+  show_col_types = FALSE
+)
+
+volatilidade <- read_csv(
+  "../06_dashboard/dashboard_volatilidade_anual.csv",
+  show_col_types = FALSE
+)
+
+previsoes <- read_csv(
+  "../06_dashboard/dashboard_previsoes_tendencia_2025_2026.csv",
+  show_col_types = FALSE
+)
+
+metricas <- read_csv(
+  "../06_dashboard/dashboard_metricas_classificacao.csv",
+  show_col_types = FALSE
+)
+
+regressao <- read_csv(
+  "../06_dashboard/dashboard_resumo_regressao_linear.csv",
+  show_col_types = FALSE
+)
+
+ranking <- read_csv(
+  "../06_dashboard/dashboard_ranking_final.csv",
+  show_col_types = FALSE
+)
+
+resumo <- read_csv(
+  "../06_dashboard/dashboard_resumo_cultura.csv",
+  show_col_types = FALSE
+)
+
+
+milho_media <- resumo |> filter(cultura == "Milho") |> pull(preco_medio)
+soja_media <- resumo |> filter(cultura == "Soja") |> pull(preco_medio)
+trigo_media <- resumo |> filter(cultura == "Trigo") |> pull(preco_medio)
+
+
+
+ui <- dashboardPage(
+  
+  dashboardHeader(
+    title = "Monitor de Preços Agrícolas"
+  ),
+  
+  dashboardSidebar(
+    
+    sidebarMenu(
+      
+      menuItem(
+        "Visão Geral",
+        tabName = "geral",
+        icon = icon("chart-line")
+      ),
+      
+      menuItem(
+        "Comparação Base 100",
+        tabName = "comparacao",
+        icon = icon("balance-scale")
+      ),
+      
+      menuItem(
+        "Sazonalidade",
+        tabName = "sazonalidade",
+        icon = icon("calendar")
+      ),
+      
+      menuItem(
+        "Volatilidade",
+        tabName = "volatilidade",
+        icon = icon("chart-bar")
+      ),
+      
+      menuItem(
+        "Previsões",
+        tabName = "previsoes",
+        icon = icon("chart-area")
+      ),
+      
+      menuItem(
+        "Modelos",
+        tabName = "modelos",
+        icon = icon("robot")
+      ),
+      
+      menuItem(
+        "Ranking",
+        tabName = "ranking",
+        icon = icon("trophy")
+      )
+      
+    )
+    
+  ),
+  
+  dashboardBody(
+    
+    tabItems(
+      
+
+      
+      tabItem(
+        
+        tabName = "geral",
+        
+        fluidRow(
+          
+          valueBox(
+            round(milho_media,2),
+            "Preço Médio Milho",
+            icon = icon("seedling")
+          ),
+          
+          valueBox(
+            round(soja_media,2),
+            "Preço Médio Soja",
+            icon = icon("leaf")
+          ),
+          
+          valueBox(
+            round(trigo_media,2),
+            "Preço Médio Trigo",
+            icon = icon("chart-line")
+          ),
+          
+          valueBox(
+            ranking$cultura[1],
+            "Mais Valorizada",
+            icon = icon("trophy")
+          )
+          
+        ),
+        
+        box(
+          width = 12,
+          title = "Evolução dos Preços",
+          
+          plotlyOutput(
+            "grafico_geral",
+            height = "600px"
+          )
+        ),
+        
+        box(
+          width = 12,
+          title = "Interpretação",
+          
+          p(
+            "A soja apresentou os maiores preços médios durante o período analisado. O milho foi a cultura com maior valorização acumulada, enquanto o trigo apresentou comportamento mais estável."
+          )
+        )
+        
+      ),
+      
+    
+      
+      tabItem(
+        
+        tabName = "comparacao",
+        
+        box(
+          width = 12,
+          title = "Comparação Base 100",
+          
+          plotlyOutput(
+            "grafico_base100",
+            height = "600px"
+          )
+        ),
+        
+        box(
+          width = 12,
+          title = "Interpretação",
+          
+          p(
+            "O índice Base 100 permite comparar o crescimento relativo das culturas independentemente dos seus preços absolutos."
+          )
+        )
+        
+      ),
+      
+      
+      tabItem(
+        
+        tabName = "sazonalidade",
+        
+        box(
+          width = 12,
+          title = "Índice Sazonal",
+          
+          plotlyOutput(
+            "grafico_sazonalidade",
+            height = "600px"
+          )
+        ),
+        
+        box(
+          width = 12,
+          title = "Interpretação",
+          
+          p(
+            "A análise sazonal identifica os períodos do ano em que os preços tendem a ficar acima ou abaixo da média."
+          )
+        )
+        
+      ),
+      
+      
+      tabItem(
+        
+        tabName = "volatilidade",
+        
+        box(
+          width = 12,
+          title = "Volatilidade Anual",
+          
+          plotlyOutput(
+            "grafico_volatilidade",
+            height = "600px"
+          )
+        ),
+        
+        box(
+          width = 12,
+          title = "Interpretação",
+          
+          p(
+            "Culturas com maior coeficiente de variação apresentam maior risco e maior oscilação de preços."
+          )
+        )
+        
+      ),
+      
+      
+      tabItem(
+        
+        tabName = "previsoes",
+        
+        box(
+          width = 12,
+          title = "Previsões de Tendência",
+          
+          plotlyOutput(
+            "grafico_previsao",
+            height = "600px"
+          )
+        ),
+        
+        box(
+          width = 12,
+          title = "Interpretação",
+          
+          p(
+            "As projeções representam tendências futuras obtidas a partir do comportamento histórico dos preços."
+          )
+        )
+        
+      ),
+      
+      # =====================
+      # MODELOS
+      # =====================
+      
+      tabItem(
+        
+        tabName = "modelos",
+        
+        box(
+          width = 12,
+          title = "Métricas de Classificação",
+          
+          DTOutput("tabela_classificacao")
+        ),
+        
+        box(
+          width = 12,
+          title = "Métricas de Regressão",
+          
+          DTOutput("tabela_regressao")
+        )
+        
+      ),
+      
+      # =====================
+      # RANKING
+      # =====================
+      
+      tabItem(
+        
+        tabName = "ranking",
+        
+        fluidRow(
+          
+          valueBox(
+            ranking$cultura[1],
+            ranking$indicador[1],
+            icon = icon("trophy")
+          ),
+          
+          valueBox(
+            ranking$cultura[2],
+            ranking$indicador[2],
+            icon = icon("shield")
+          ),
+          
+          valueBox(
+            ranking$cultura[3],
+            ranking$indicador[3],
+            icon = icon("chart-line")
+          )
+          
+        ),
+        
+        box(
+          width = 12,
+          title = "Ranking Final",
+          
+          DTOutput("tabela_ranking")
+        )
+        
+      )
+      
+    )
+    
+  )
+  
+)
+
+
+server <- function(input, output) {
+  
+  output$grafico_geral <- renderPlotly({
+    
+    plot_ly(
+      serie_mensal,
+      x = ~data,
+      y = ~preco_real_dez_2024,
+      color = ~cultura,
+      type = "scatter",
+      mode = "lines"
+    )
+    
+  })
+  
+  output$grafico_base100 <- renderPlotly({
+    
+    plot_ly(
+      comparativo,
+      x = ~data,
+      y = ~indice_base_100,
+      color = ~cultura,
+      type = "scatter",
+      mode = "lines"
+    )
+    
+  })
+  
+  output$grafico_sazonalidade <- renderPlotly({
+    
+    plot_ly(
+      sazonalidade,
+      x = ~nome_mes,
+      y = ~indice_sazonal,
+      color = ~cultura,
+      type = "scatter",
+      mode = "lines+markers"
+    )
+    
+  })
+  
+  output$grafico_volatilidade <- renderPlotly({
+    
+    plot_ly(
+      volatilidade,
+      x = ~ano,
+      y = ~coeficiente_variacao_anual,
+      color = ~cultura,
+      type = "bar"
+    )
+    
+  })
+  
+  output$grafico_previsao <- renderPlotly({
+    
+    plot_ly(
+      previsoes,
+      x = ~ano,
+      y = ~preco_estimado_tendencia,
+      color = ~cultura,
+      type = "scatter",
+      mode = "lines+markers"
+    )
+    
+  })
+  
+  output$tabela_classificacao <- renderDT({
+    
+    datatable(
+      metricas,
+      options = list(
+        pageLength = 10,
+        scrollX = TRUE
+      )
+    )
+    
+  })
+  
+  output$tabela_regressao <- renderDT({
+    
+    datatable(
+      regressao,
+      options = list(
+        pageLength = 10,
+        scrollX = TRUE
+      )
+    )
+    
+  })
+  
+  output$tabela_ranking <- renderDT({
+    
+    datatable(
+      ranking,
+      options = list(
+        dom = "t",
+        paging = FALSE
+      )
+    )
+    
+  })
+  
+}
+
+shinyApp(ui, server)
+
